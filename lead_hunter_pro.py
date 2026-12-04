@@ -1513,19 +1513,65 @@ def _crawl_spa(url, wait_timeout=40):
         return "", None
 
 
+def _render_html(url, wait_timeout=45, wait_selector=None):
+    """Render a JS page with Playwright and return (html, status).
+
+    crawl4ai raised "Event loop is closed" on this box at browser teardown and
+    dropped the page it had just rendered, so this path talks to Playwright
+    directly and picks the installed chromium build instead of the one
+    Playwright expects.
+    """
+    try:
+        import glob
+        from playwright.sync_api import sync_playwright
+
+        builds = sorted(glob.glob("/root/.cache/ms-playwright/chromium-*/chrome-linux64/chrome"))
+        kwargs = {"headless": True, "args": ["--no-sandbox", "--disable-dev-shm-usage"]}
+        if builds:
+            kwargs["executable_path"] = builds[-1]
+        with sync_playwright() as p:
+            browser = p.chromium.launch(**kwargs)
+            try:
+                page = browser.new_page(user_agent=(
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                    "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"))
+                resp = page.goto(url, wait_until="networkidle", timeout=wait_timeout * 1000)
+                if wait_selector:
+                    try:
+                        page.wait_for_selector(wait_selector, timeout=wait_timeout * 1000)
+                    except Exception:
+                        pass
+                return page.content(), (resp.status if resp else None)
+            finally:
+                browser.close()
+    except Exception as e:
+        print(f"  [WARN] render failed for {url} ({type(e).__name__}: {str(e)[:80]})")
+        return "", None
+
+
 def parse_dynamitejobs():
-    """DynamiteJobs remote fintech/finance jobs (SPA rendered via headless browser)."""
+    """DynamiteJobs remote finance/operations jobs (SPA rendered via Playwright)."""
     print("[DynamiteJobs] Fetching remote finance jobs (browser)...")
     leads = []
     seen = set()
+    pattern = re.compile(
+        r'<a[^>]+href="((?:https://dynamitejobs\.com)?/company/[^"]+/remote-job/[^"]+)"[^>]*>(.*?)</a>',
+        re.S,
+    )
     for category in ("remote-finance-accounting-jobs", "remote-management-operations-jobs"):
-        md, status = _crawl_spa(f"https://dynamitejobs.com/category/{category}")
-        if not md:
+        html_text, status = _render_html(
+            f"https://dynamitejobs.com/category/{category}",
+            wait_selector="a[href*='/company/']",
+        )
+        if not html_text:
             continue
-        pattern = re.compile(r'\[([^\]]{5,110})\]\((https://dynamitejobs\.com/company/[^/]+/remote-job/[^)]+)\)')
-        for title, url in pattern.findall(md):
-            title = re.sub(r"\s+", " ", title).strip()
-            if not title or url in seen:
+        for url, raw_title in pattern.findall(html_text):
+            title = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", raw_title)).strip()
+            if len(title) < 5:
+                continue
+            if url.startswith("/"):
+                url = "https://dynamitejobs.com" + url
+            if url in seen:
                 continue
             seen.add(url)
             leads.append({"title": title[:200], "url": url, "source": "DynamiteJobs"})
