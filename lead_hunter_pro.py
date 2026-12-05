@@ -453,14 +453,67 @@ GENERAL_KW = {
     "fintech", "risk", "operations",
 }
 
-def keyword_score(text, allow_senior=False, kw=None, specific=None, general=None, exclude=None):
+# --- main profile scoring -------------------------------------------------
+# The lists above are flat substring bags: "operations" scores the same in a
+# food-delivery advert as on a brokerage desk. They stay as they are for guest
+# profiles (process_guest passes its own keyword list), while the owner profile
+# is scored by context: a hit counts only inside a financial phrase, and generic
+# business functions subtract instead of adding.
+FIN_CORE = {
+    "settlement", "settlements", "trade settlement", "otc settlement",
+    "reconciliation", "reconcile", "position reconciliation", "cash reconciliation",
+    "pnl reconciliation", "fee reconciliation", "treasury operations",
+    "cash management", "collateral", "clearing", "custody", "prime brokerage",
+    "trade lifecycle", "post-trade", "pre-trade", "break resolution",
+    "exception handling", "margin operations", "funding operations",
+    "otc operations", "transaction monitoring", "kyt", "kyc analyst",
+    "kyc operations", "aml analyst", "aml operations", "kyc", "aml",
+    "payments operations", "payment operations", "chargeback", "chargebacks",
+    "fund accounting", "nav calculation", "asset servicing", "corporate actions",
+    "securities lending", "middle office", "trade support", "nostro",
+    "trade confirmation", "confirmations", "settlement analyst",
+    "reconciliation analyst", "treasury analyst", "payments analyst",
+    "settlement officer", "settlement specialist", "back office operations",
+    "margin calls", "trade reconciliation",
+}
+FIN_ADJ = {
+    "fintech operations", "finance operations", "financial operations",
+    "risk operations", "risk analyst", "compliance officer", "compliance analyst",
+    "brokerage", "broker", "capital markets", "securities", "fund administration",
+    "fund operations", "investment operations", "portfolio operations",
+    "trade finance", "fraud operations", "card operations", "payments",
+    "treasury", "fintech", "crypto exchange", "stablecoin", "on-chain",
+    "trading operations", "market operations", "exchange operations",
+    "derivatives operations", "client onboarding", "corporate banking",
+    "crypto", "digital assets", "tokenized", "web3", "blockchain",
+}
+AUTO_CORE = {
+    "n8n", "mcp server", "rag pipeline", "llm integration", "llm workflow",
+    "telegram bot", "workflow automation", "process automation", "ai automation",
+    "web scraping", "scraping pipeline", "api integration", "ai agent",
+    "chatbot", "zapier", "make.com", "prompt engineering", "automation engineer",
+    "automation expert", "generative ai", "llm", "rag", "gohighlevel",
+    "api integration project", "automation project", "ai engineer",
+}
+# Business functions that only look adjacent to operations work.
+GENERIC_OPS = {
+    "hr", "human resources", "people operations", "recruit", "talent",
+    "marketing", "sales", "business development", "customer service",
+    "customer support", "call center", "food", "restaurant", "hospitality",
+    "hotel", "retail", "warehouse", "logistics", "supply chain", "inventory",
+    "delivery", "driver", "clinic", "medical", "dental", "school", "teacher",
+    "ecommerce store", "shop assistant", "store manager",
+    "accounts payable", "accounts receivable", "payroll", "bookkeeping",
+    "tax accountant", "invoice processing", "revenue operations",
+    "accountant", "accounting manager", "controller", "auditor",
+}
+_KW_PATTERNS = {}
+
+
+def _keyword_score_flat(text, kw, specific, general, exclude):
     text_lower = text.lower()
     matched = []
     score = 0.0
-    kw = kw if kw is not None else KEYWORDS
-    specific = specific if specific is not None else SPECIFIC_KW
-    general = general if general is not None else GENERAL_KW
-    exclude = exclude if exclude is not None else EXCLUDE
     for k in kw:
         if k.lower() in text_lower:
             matched.append(k)
@@ -470,13 +523,61 @@ def keyword_score(text, allow_senior=False, kw=None, specific=None, general=None
                 score += 1.5
             else:
                 score += 1.0
+    for ex in exclude:
+        if ex.lower() in text_lower:
+            score -= 3.0
+    return max(0.0, min(round(score, 1), 10)), matched
 
-    if not allow_senior:
-        for ex in exclude:
-            if ex.lower() in text_lower:
-                score -= 3.0
-    score = max(0.0, min(round(score, 1), 10))
 
+def _kw_hits(keys, text_lower):
+    """Word-boundary hits: "aml" must not fire inside "example", "rag" inside "storage"."""
+    hits = []
+    for k in keys:
+        pattern = _KW_PATTERNS.get(k)
+        if pattern is None:
+            pattern = re.compile(r"(?<![a-z0-9])" + re.escape(k) + r"(?![a-z0-9])")
+            _KW_PATTERNS[k] = pattern
+        if pattern.search(text_lower):
+            hits.append(k)
+    return hits
+
+
+def _keyword_score_profile(text):
+    """Context scoring for the owner profile: finance phrases, not lone words."""
+    text_lower = text.lower()
+    head = text_lower.split("description:", 1)[0]
+    core = _kw_hits(FIN_CORE, text_lower)
+    adj = _kw_hits(FIN_ADJ, text_lower)
+    auto = _kw_hits(AUTO_CORE, text_lower)
+    generic_in_title = _kw_hits(GENERIC_OPS, head)
+
+    score = 3.0 * min(len(core), 3) + 2.0 * min(len(adj), 2) + 2.0 * min(len(auto), 2)
+    if not (core or adj):
+        # No financial trace: an automation advert can still be a contract, but
+        # "operations"/"analyst" alone must not lift a cook or an HR clerk.
+        score = min(score, 4.0)
+        if generic_in_title:
+            # Automation work for a sales or staffing team is still a contract.
+            score -= 2.0 if auto else 4.0
+    elif generic_in_title:
+        score -= 4.0
+    score = max(0.0, min(round(score, 1), 8.0))
+    return score, core[:4] + adj[:3] + auto[:3]
+
+
+def keyword_score(text, allow_senior=False, kw=None, specific=None, general=None, exclude=None):
+    if kw is not None or specific is not None or general is not None or exclude is not None:
+        score, matched = _keyword_score_flat(
+            text,
+            kw if kw is not None else KEYWORDS,
+            specific if specific is not None else SPECIFIC_KW,
+            general if general is not None else GENERAL_KW,
+            exclude if exclude is not None else EXCLUDE,
+        )
+    else:
+        score, matched = _keyword_score_profile(text)
+
+    text_lower = text.lower()
     urgency = "low"
     urgent_words = ["urgent", "asap", "immediately", "today", "deadline"]
     if any(w in text_lower for w in urgent_words):
