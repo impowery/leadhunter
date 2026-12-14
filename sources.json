@@ -1,377 +1,417 @@
 {
-  "_comment": "Source registry. Edit here, not in code. verified_at = date the board was checked against its API.",
-  "verified_at": "2026-11-26",
-  "ats_boards": {
-    "greenhouse": [
-      {
-        "board": "alpaca",
-        "enabled": true,
-        "note": "crypto/brokerage ops, 9 ops jobs"
-      },
-      {
-        "board": "robinhood",
-        "enabled": true,
-        "note": "asset movement, brokerage ops, 10"
-      },
-      {
-        "board": "coinbase",
-        "enabled": true,
-        "note": "broker dealer operations, 18"
-      },
-      {
-        "board": "okx",
-        "enabled": true,
-        "note": "treasury, finance ops, 19"
-      },
-      {
-        "board": "bybit",
-        "enabled": true,
-        "note": "asset/wallet operations, 12"
-      },
-      {
-        "board": "bitgo",
-        "enabled": true,
-        "note": "financial operations, onboarding, 5"
-      },
-      {
-        "board": "bitpanda",
-        "enabled": true,
-        "note": "aml operations, 6"
-      },
-      {
-        "board": "adyen",
-        "enabled": true,
-        "note": "onboarding, cdd, 14"
-      },
-      {
-        "board": "gemini",
-        "enabled": true,
-        "note": "fraud operations, 2"
-      },
-      {
-        "board": "binance",
-        "enabled": true,
-        "note": "binance accelerator programs, 29"
-      },
-      {
-        "board": "b2c2",
-        "enabled": true,
-        "note": "kyc onboarding, 2"
-      },
-      {
-        "board": "aurosglobal",
-        "enabled": true,
-        "note": "0 ops now, cheap to keep"
-      },
-      {
-        "board": "gsrmarkets",
-        "enabled": true,
-        "note": "0 ops now, cheap to keep"
-      },
-      {
-        "board": "stripe",
-        "enabled": true,
-        "note": "nuisy; kept for the Bangkok compliance role, narrow prefilter expected"
-      },
-      {
-        "board": "kraken",
-        "enabled": false,
-        "note": "board token unknown, 404 on probe"
-      },
-      {
-        "board": "xendit",
-        "enabled": true,
-        "note": "payments SEA, Bangkok ops + recons roles"
-      },
-      {
-        "board": "thunes",
-        "enabled": true,
-        "note": "payments, Manila ops roles"
-      },
-      {
-        "board": "primexbt",
-        "enabled": true,
-        "note": "trading operations specialist, remote"
-      },
-      {
-        "board": "ebanx",
-        "enabled": true,
-        "note": "LatAm payments ops"
-      },
-      {
-        "board": "billcom",
-        "enabled": true,
-        "note": "B2B payments ops"
-      },
-      {
-        "board": "gocardless",
-        "enabled": true,
-        "note": "payments ops"
-      },
-      {
-        "board": "wise",
-        "enabled": true,
-        "note": "payments operations"
-      },
-      {
-        "board": "monzo",
-        "enabled": true,
-        "note": "bank operations"
-      },
-      {
-        "board": "mercury",
-        "enabled": true,
-        "note": "banking operations"
-      },
-      {
-        "board": "sumup",
-        "enabled": true,
-        "note": "payments, large board"
-      },
-      {
-        "board": "brex",
-        "enabled": true,
-        "note": "card and spend ops"
-      },
-      {
-        "board": "woo",
-        "enabled": true,
-        "note": "crypto exchange ops"
-      },
-      {
-        "board": "luno",
-        "enabled": true,
-        "note": "crypto exchange ops"
-      },
-      {
-        "board": "blockchain",
-        "enabled": true,
-        "note": "crypto ops"
-      },
-      {
-        "board": "ripple",
-        "enabled": true,
-        "note": "crypto ops, onsite heavy"
-      }
-    ],
-    "lever": [
-      {
-        "board": "nium",
-        "enabled": true,
-        "note": "financial reconciliation, payment operations, 5"
-      },
-      {
-        "board": "wintermute-trading",
-        "enabled": true,
-        "note": "0 ops now, keep polling"
-      },
-      {
-        "board": "ambergroup",
-        "enabled": true,
-        "note": "0 ops now, keep polling"
-      },
-      {
-        "board": "certik",
-        "enabled": true,
-        "note": "web3 compliance, remote"
-      },
-      {
-        "board": "anchorage",
-        "enabled": true,
-        "note": "crypto custody ops"
-      },
-      {
-        "board": "moonpay",
-        "enabled": true,
-        "note": "crypto payments ops"
-      }
-    ],
-    "ashby": [
-      {
-        "board": "paxos",
-        "enabled": true,
-        "note": "operational risk, 2"
-      },
-      {
-        "board": "bitvavo",
-        "enabled": true,
-        "note": "custody, 2"
-      },
-      {
-        "board": "keyrock",
-        "enabled": true,
-        "note": "compliance, 1"
-      },
-      {
-        "board": "prelude",
-        "enabled": true,
-        "note": "compliance support, 1"
-      },
-      {
-        "board": "airwallex",
-        "enabled": true,
-        "note": "Singapore/APAC risk and ops roles"
-      }
-    ]
-  },
-  "disabled_sources": [
-    "AutomationRoles",
-    "Reddit",
-    "Remotive",
-    "Telegram @jobstash",
-    "Telegram @forpython",
-    "Telegram @job_python",
-    "Telegram @pythonpythonjobs",
-    "Telegram @pydevjob",
-    "Telegram @remotejobs",
-    "Telegram @python_djangojobs",
-    "Telegram @web30job",
-    "Telegram @remote_python_jobs"
+ "_comment": "Source registry. Edit here, not in code. verified_at = date the board was checked against its API. | 2026-12-14: +8 ATS boards (janestreet, imc, fireblocks, flowtraders, crypto.com, rain, hifi, toku), probed live per spec 008",
+ "verified_at": "2026-12-14",
+ "ats_boards": {
+  "greenhouse": [
+   {
+    "board": "alpaca",
+    "enabled": true,
+    "note": "crypto/brokerage ops, 9 ops jobs"
+   },
+   {
+    "board": "robinhood",
+    "enabled": true,
+    "note": "asset movement, brokerage ops, 10"
+   },
+   {
+    "board": "coinbase",
+    "enabled": true,
+    "note": "broker dealer operations, 18"
+   },
+   {
+    "board": "okx",
+    "enabled": true,
+    "note": "treasury, finance ops, 19"
+   },
+   {
+    "board": "bybit",
+    "enabled": true,
+    "note": "asset/wallet operations, 12"
+   },
+   {
+    "board": "bitgo",
+    "enabled": true,
+    "note": "financial operations, onboarding, 5"
+   },
+   {
+    "board": "bitpanda",
+    "enabled": true,
+    "note": "aml operations, 6"
+   },
+   {
+    "board": "adyen",
+    "enabled": true,
+    "note": "onboarding, cdd, 14"
+   },
+   {
+    "board": "gemini",
+    "enabled": true,
+    "note": "fraud operations, 2"
+   },
+   {
+    "board": "binance",
+    "enabled": true,
+    "note": "binance accelerator programs, 29"
+   },
+   {
+    "board": "b2c2",
+    "enabled": true,
+    "note": "kyc onboarding, 2"
+   },
+   {
+    "board": "aurosglobal",
+    "enabled": true,
+    "note": "0 ops now, cheap to keep"
+   },
+   {
+    "board": "gsrmarkets",
+    "enabled": true,
+    "note": "0 ops now, cheap to keep"
+   },
+   {
+    "board": "stripe",
+    "enabled": true,
+    "note": "nuisy; kept for the Bangkok compliance role, narrow prefilter expected"
+   },
+   {
+    "board": "kraken",
+    "enabled": false,
+    "note": "board token unknown, 404 on probe"
+   },
+   {
+    "board": "xendit",
+    "enabled": true,
+    "note": "payments SEA, Bangkok ops + recons roles"
+   },
+   {
+    "board": "thunes",
+    "enabled": true,
+    "note": "payments, Manila ops roles"
+   },
+   {
+    "board": "primexbt",
+    "enabled": true,
+    "note": "trading operations specialist, remote"
+   },
+   {
+    "board": "ebanx",
+    "enabled": true,
+    "note": "LatAm payments ops"
+   },
+   {
+    "board": "billcom",
+    "enabled": true,
+    "note": "B2B payments ops"
+   },
+   {
+    "board": "gocardless",
+    "enabled": true,
+    "note": "payments ops"
+   },
+   {
+    "board": "wise",
+    "enabled": true,
+    "note": "payments operations"
+   },
+   {
+    "board": "monzo",
+    "enabled": true,
+    "note": "bank operations"
+   },
+   {
+    "board": "mercury",
+    "enabled": true,
+    "note": "banking operations"
+   },
+   {
+    "board": "sumup",
+    "enabled": true,
+    "note": "payments, large board"
+   },
+   {
+    "board": "brex",
+    "enabled": true,
+    "note": "card and spend ops"
+   },
+   {
+    "board": "woo",
+    "enabled": true,
+    "note": "crypto exchange ops"
+   },
+   {
+    "board": "luno",
+    "enabled": true,
+    "note": "crypto exchange ops"
+   },
+   {
+    "board": "blockchain",
+    "enabled": true,
+    "note": "crypto ops"
+   },
+   {
+    "board": "ripple",
+    "enabled": true,
+    "note": "crypto ops, onsite heavy"
+   },
+   {
+    "board": "janestreet",
+    "enabled": true,
+    "note": "220 jobs, 11 crypto_ops: AML onboarding, compliance (London/HK), 2026-12-14 probe"
+   },
+   {
+    "board": "imc",
+    "enabled": true,
+    "note": "140 jobs, 5 crypto_ops: mid office digital assets (Zug), ops analyst, 2026-12-14 probe"
+   },
+   {
+    "board": "fireblocks",
+    "enabled": true,
+    "note": "36 jobs, 2 crypto_ops: director payments ops EMEA, 2026-12-14 probe"
+   },
+   {
+    "board": "flowtraders",
+    "enabled": true,
+    "note": "42 jobs, 2 crypto_ops: compliance officer HK, product controller, 2026-12-14 probe"
+   }
   ],
-  "prefilter": {
+  "lever": [
+   {
+    "board": "nium",
     "enabled": true,
-    "keep_sources": [
-      "Greenhouse",
-      "Lever",
-      "Ashby",
-      "n8n Devs",
-      "n8n Community"
-    ],
-    "_note": "gate = title hints OR narrow body phrases; tuned 2026-11-14 on 7d data: keeps 18%, loses 0 of 35 useful",
-    "negative_hints": [
-      "contractors needed",
-      "contractor needed",
-      "expert needed",
-      "experts needed",
-      "quick project",
-      "quick task",
-      "ongoing project work",
-      "gohighlevel",
-      "go high level",
-      "zapier expert",
-      "make.com expert",
-      "n8n expert",
-      "budget is",
-      "hourly rate",
-      "one-off project",
-      "small project",
-      "test task",
-      "trial task"
-    ]
-  },
-  "rss_sources": {
-    "weworkremotely": {
-      "enabled": true,
-      "use_ats_apply_link": true,
-      "feeds": [
-        "https://weworkremotely.com/categories/remote-management-and-finance-jobs.rss"
-      ],
-      "_note": "narrow: finance/management category only; when the advert links to an ATS form, that URL is used so the job can be applied to from the browser"
-    }
-  },
-  "eligibility": {
-    "home_terms": [
-      "bangkok",
-      "thailand"
-    ],
-    "require_remote": true,
-    "allow_geo": [
-      "apac",
-      "asia",
-      "asia-pacific",
-      "worldwide",
-      "global",
-      "anywhere",
-      "emea",
-      "europe",
-      "middle east",
-      "sea",
-      "southeast asia"
-    ],
-    "deny_geo": [
-      "usa",
-      "u.s.",
-      "united states",
-      "americas",
-      "canada",
-      "uk",
-      "united kingdom",
-      "latam",
-      "latin america",
-      "india",
-      "australia",
-      "new zealand",
-      "japan",
-      "korea",
-      "china",
-      "hong kong",
-      "singapore",
-      "taiwan",
-      "vietnam",
-      "indonesia",
-      "malaysia",
-      "philippines",
-      "mexico",
-      "brazil",
-      "poland",
-      "germany",
-      "france",
-      "spain",
-      "italy",
-      "netherlands",
-      "switzerland",
-      "austria",
-      "malta",
-      "cyprus",
-      "israel",
-      "turkey",
-      "uae",
-      "saudi",
-      "egypt",
-      "nigeria",
-      "kenya",
-      "south africa"
-    ],
-    "_note": "Bangkok/Thailand jobs are kept even onsite: the owner lives there. Otherwise the job must be remote and either region-generic (APAC, Asia, EMEA, worldwide) or name no locked country/city. Remote-London or Remote-Japan is a drop because it implies residency there."
-  },
-  "seek_asia": {
-    "_comment": "JobStreet/SEEK Southeast Asia search API. Only Remote postings kept. th.jobsdb.com is Cloudflare-blocked (403).",
+    "note": "financial reconciliation, payment operations, 5"
+   },
+   {
+    "board": "wintermute-trading",
     "enabled": true,
-    "max_per_site": 8,
-    "sites": [
-      {
-        "country": "SG",
-        "host": "sg.jobstreet.com",
-        "siteKey": "SG-Main",
-        "locale": "en-SG"
-      },
-      {
-        "country": "MY",
-        "host": "my.jobstreet.com",
-        "siteKey": "MY-Main",
-        "locale": "en-MY"
-      },
-      {
-        "country": "PH",
-        "host": "ph.jobstreet.com",
-        "siteKey": "PH-Main",
-        "locale": "en-PH"
-      },
-      {
-        "country": "ID",
-        "host": "id.jobstreet.com",
-        "siteKey": "ID-Main",
-        "locale": "id-ID"
-      }
-    ],
-    "keywords": [
-      "crypto operations",
-      "digital assets operations",
-      "payment operations",
-      "settlement operations",
-      "treasury operations",
-      "kyc crypto",
-      "compliance crypto"
-    ]
+    "note": "0 ops now, keep polling"
+   },
+   {
+    "board": "ambergroup",
+    "enabled": true,
+    "note": "0 ops now, keep polling"
+   },
+   {
+    "board": "certik",
+    "enabled": true,
+    "note": "web3 compliance, remote"
+   },
+   {
+    "board": "anchorage",
+    "enabled": true,
+    "note": "crypto custody ops"
+   },
+   {
+    "board": "moonpay",
+    "enabled": true,
+    "note": "crypto payments ops"
+   },
+   {
+    "board": "crypto",
+    "enabled": true,
+    "note": "Crypto.com on lever: 100 jobs, 13 crypto_ops: exchange ops, compliance, 2026-12-14 probe"
+   }
+  ],
+  "ashby": [
+   {
+    "board": "paxos",
+    "enabled": true,
+    "note": "operational risk, 2"
+   },
+   {
+    "board": "bitvavo",
+    "enabled": true,
+    "note": "custody, 2"
+   },
+   {
+    "board": "keyrock",
+    "enabled": true,
+    "note": "compliance, 1"
+   },
+   {
+    "board": "prelude",
+    "enabled": true,
+    "note": "compliance support, 1"
+   },
+   {
+    "board": "airwallex",
+    "enabled": true,
+    "note": "Singapore/APAC risk and ops roles"
+   },
+   {
+    "board": "rain",
+    "enabled": true,
+    "note": "stablecoin cards: 46 jobs, 6 crypto_ops: financial crimes, compliance, 2026-12-14 probe"
+   },
+   {
+    "board": "hifi",
+    "enabled": true,
+    "note": "6 jobs, 2 crypto_ops: compliance officer, stablecoins, small, cheap to keep"
+   },
+   {
+    "board": "toku",
+    "enabled": true,
+    "note": "tokenization: 22 jobs, 1 crypto_ops: regulatory/compliance lead, cheap to keep"
+   }
+  ]
+ },
+ "disabled_sources": [
+  "AutomationRoles",
+  "Reddit",
+  "Remotive",
+  "Telegram @jobstash",
+  "Telegram @forpython",
+  "Telegram @job_python",
+  "Telegram @pythonpythonjobs",
+  "Telegram @pydevjob",
+  "Telegram @remotejobs",
+  "Telegram @python_djangojobs",
+  "Telegram @web30job",
+  "Telegram @remote_python_jobs"
+ ],
+ "prefilter": {
+  "enabled": true,
+  "keep_sources": [
+   "Greenhouse",
+   "Lever",
+   "Ashby",
+   "n8n Devs",
+   "n8n Community"
+  ],
+  "_note": "gate = title hints OR narrow body phrases; tuned 2026-11-14 on 7d data: keeps 18%, loses 0 of 35 useful",
+  "negative_hints": [
+   "contractors needed",
+   "contractor needed",
+   "expert needed",
+   "experts needed",
+   "quick project",
+   "quick task",
+   "ongoing project work",
+   "gohighlevel",
+   "go high level",
+   "zapier expert",
+   "make.com expert",
+   "n8n expert",
+   "budget is",
+   "hourly rate",
+   "one-off project",
+   "small project",
+   "test task",
+   "trial task"
+  ]
+ },
+ "rss_sources": {
+  "weworkremotely": {
+   "enabled": true,
+   "use_ats_apply_link": true,
+   "feeds": [
+    "https://weworkremotely.com/categories/remote-management-and-finance-jobs.rss"
+   ],
+   "_note": "narrow: finance/management category only; when the advert links to an ATS form, that URL is used so the job can be applied to from the browser"
   }
+ },
+ "eligibility": {
+  "home_terms": [
+   "bangkok",
+   "thailand"
+  ],
+  "require_remote": true,
+  "allow_geo": [
+   "apac",
+   "asia",
+   "asia-pacific",
+   "worldwide",
+   "global",
+   "anywhere",
+   "emea",
+   "europe",
+   "middle east",
+   "sea",
+   "southeast asia"
+  ],
+  "deny_geo": [
+   "usa",
+   "u.s.",
+   "united states",
+   "americas",
+   "canada",
+   "uk",
+   "united kingdom",
+   "latam",
+   "latin america",
+   "india",
+   "australia",
+   "new zealand",
+   "japan",
+   "korea",
+   "china",
+   "hong kong",
+   "singapore",
+   "taiwan",
+   "vietnam",
+   "indonesia",
+   "malaysia",
+   "philippines",
+   "mexico",
+   "brazil",
+   "poland",
+   "germany",
+   "france",
+   "spain",
+   "italy",
+   "netherlands",
+   "switzerland",
+   "austria",
+   "malta",
+   "cyprus",
+   "israel",
+   "turkey",
+   "uae",
+   "saudi",
+   "egypt",
+   "nigeria",
+   "kenya",
+   "south africa"
+  ],
+  "_note": "Bangkok/Thailand jobs are kept even onsite: the owner lives there. Otherwise the job must be remote and either region-generic (APAC, Asia, EMEA, worldwide) or name no locked country/city. Remote-London or Remote-Japan is a drop because it implies residency there."
+ },
+ "seek_asia": {
+  "_comment": "JobStreet/SEEK Southeast Asia search API. Only Remote postings kept. th.jobsdb.com is Cloudflare-blocked (403).",
+  "enabled": true,
+  "max_per_site": 8,
+  "sites": [
+   {
+    "country": "SG",
+    "host": "sg.jobstreet.com",
+    "siteKey": "SG-Main",
+    "locale": "en-SG"
+   },
+   {
+    "country": "MY",
+    "host": "my.jobstreet.com",
+    "siteKey": "MY-Main",
+    "locale": "en-MY"
+   },
+   {
+    "country": "PH",
+    "host": "ph.jobstreet.com",
+    "siteKey": "PH-Main",
+    "locale": "en-PH"
+   },
+   {
+    "country": "ID",
+    "host": "id.jobstreet.com",
+    "siteKey": "ID-Main",
+    "locale": "id-ID"
+   }
+  ],
+  "keywords": [
+   "crypto operations",
+   "digital assets operations",
+   "payment operations",
+   "settlement operations",
+   "treasury operations",
+   "kyc crypto",
+   "compliance crypto"
+  ]
+ }
 }
