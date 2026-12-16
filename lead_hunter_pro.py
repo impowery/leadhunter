@@ -911,7 +911,7 @@ def llm_score(title, description, allow_senior=False, prompt=None):
             "- score 6-8: adjacent finance operations such as fintech operations, payments operations, risk operations, custody and asset servicing, fund accounting; and TRACK 3 stablecoin payments and crypto integration roles such as non-custodial checkout, on-chain payment detection, invoice matching, reorg handling and wallet auth.\n"
             "- score 5-6: Financial Analyst, Trading Assistant, Operations Analyst and similar hands-on analyst roles built on Excel and SQL.\n"
             "- score 4-5: Portfolio Manager, Credit Analyst and other senior or strategy finance roles where the person is only a partial fit.\n"
-            "Score 0-2 for pure software engineering roles in a named stack (Python developer, backend developer, full stack, software engineer, DevOps engineer), generic AI engineer or ML roles without an automation niche, data science, ML research, growth, marketing, SEO, sales, customer support, design, video, security engineering, accounting and bookkeeping, and senior, lead or head roles. Also score LOW for office or hybrid roles. Do not raise a score merely because the description contains AI, API, crypto or automation.\n"
+            "Score 0-2 for pure software engineering roles in a named stack (Python developer, backend developer, full stack, software engineer, DevOps engineer), generic AI engineer or ML roles without an automation niche, data science, ML research, growth, marketing, SEO, sales, customer support, design, video, security engineering, accounting and bookkeeping, and senior, lead or head roles. Also score LOW for office or hybrid roles, unless the advert offers visa sponsorship and relocation support: then the owner can move there, so judge the work on its merits and do not lower the score for the location alone. Do not raise a score merely because the description contains AI, API, crypto or automation.\n"
             "HARD EXCLUSIONS, ALWAYS set score 0 and verdict \"no\": pure accounting and bookkeeping roles (Accountant, Bookkeeper, Controller, Accounts Payable or Receivable, Payroll, Audit, Tax Accounting) even if they mention automation; generic software engineering roles where the person must personally write production code in a named stack (Shopify, Node.js, TypeScript, React, Vue, Django, FastAPI); growth and marketing roles; and hands-on customer support roles.\n"
             "Return ONLY valid JSON. Score is computed by the system from your dimensions, so do not output score.\n"
             "- type: \"client\" | \"job\" | \"partner\"\n"
@@ -925,8 +925,8 @@ def llm_score(title, description, allow_senior=False, prompt=None):
             "- risk: one short string (biggest mismatch or gap)\n"
             "- track: one of \"ops\" | \"automation\" | \"payments\" | \"other\" for the three target tracks\n"
             "Evidence rules: copy the exact phrase from the description, never paraphrase, and keep each quote under 12 words. If no exact phrase exists, status must be missing and evidence empty.\n"
-            "Gate rules: direction checks whether the remit matches one of the three profile tracks (crypto trading operations and middle office, AI automation contracts, stablecoin payments). constraints checks remote location and stated pay (fail when hourly pay is below 10 USD, a fixed project is below 200 USD, or the role is onsite or hybrid). eligibility checks seniority and hard requirements the person cannot meet.\n"
-            "Dimension rules: direction is fit of the work itself; capability is proven ability from the profile; scope is size and seniority match; preferences are remote work, freelance or contract, no heavy production coding, no accounting.\n\n"
+            "Gate rules: direction checks whether the remit matches one of the three profile tracks (crypto trading operations and middle office, AI automation contracts, stablecoin payments). constraints checks location mode and stated pay (fail when hourly pay is below 10 USD, a fixed project is below 200 USD, or the role is onsite or hybrid and the advert does not mention visa sponsorship with relocation support). eligibility checks seniority and hard requirements the person cannot meet.\n"
+            "Dimension rules: direction is fit of the work itself; capability is proven ability from the profile; scope is size and seniority match; preferences are remote work, or onsite when the advert offers visa sponsorship and relocation, freelance or contract, no heavy production coding, no accounting.\n\n"
             + (senior_rule if not allow_senior else "")
             + "Start your reply with { and end with }. No prose before or after the JSON. If the lead is unrelated, set all dimensions to 0 and gates.eligibility to fail."
         )
@@ -1904,6 +1904,32 @@ DENY_GEO = [str(x).lower() for x in (_ELIG.get("deny_geo") or [])]
 
 HOME_TERMS = [str(x).lower() for x in (_ELIG.get("home_terms") or [])]
 
+# Spec 010: an office or hybrid role is a fit when the advert pays to move you there.
+ALLOW_SPONSORED_ONSITE = bool(_ELIG.get("allow_sponsored_onsite", False))
+REQUIRE_RELOCATION = bool(_ELIG.get("require_relocation", True))
+SPONSOR_VISA_TERMS = [str(x).lower() for x in (_ELIG.get("sponsor_visa_terms") or [])]
+SPONSOR_RELOC_TERMS = [str(x).lower() for x in (_ELIG.get("sponsor_relocation_terms") or [])]
+SPONSOR_NEG_TERMS = [str(x).lower() for x in (_ELIG.get("sponsor_negative_terms") or [])]
+# "we do not offer visa sponsorship", "no visas sponsored", "cannot sponsor" and friends.
+RE_SPONSOR_NEG = re.compile(
+    r"(?<![a-z])(no|not|never|unable|cannot|can not|don'?t|doesn'?t|do not|does not|without|won'?t)"
+    r"[^.]{0,25}sponsor"
+)
+
+
+def sponsored_relocation(text):
+    """True when the advert offers a work visa and relocation, and never says it will not."""
+    t = (text or "").lower()
+    if not t or not ALLOW_SPONSORED_ONSITE:
+        return False
+    if any(n in t for n in SPONSOR_NEG_TERMS) or RE_SPONSOR_NEG.search(t):
+        return False
+    if not any(v in t for v in SPONSOR_VISA_TERMS):
+        return False
+    if REQUIRE_RELOCATION and not any(r in t for r in SPONSOR_RELOC_TERMS):
+        return False
+    return True
+
 RE_REMOTE = re.compile(r"(remote|anywhere|distributed|work from home|wfh|home ?based)")
 
 # Words that describe "open to anyone" rather than a place you must live in.
@@ -1916,13 +1942,15 @@ GENERIC_LOC = re.compile(
 )
 
 
-def passes_location(location):
+def passes_location(location, text=""):
     """Keep a job when it is in the owner's own city, or genuinely open remote.
 
     Board locations look like 'Remote - USA', 'Remote - APAC', 'Bangkok, Thailand',
     'Hong Kong; Singapore', 'Menlo Park, CA'. Rules, in order:
 
     1. Bangkok/Thailand wins outright: onsite there is a fit, the owner lives there.
+    1b. An office or hybrid role passes when the advert offers visa sponsorship plus
+       relocation (spec 010): the owner will move for a company that pays to move him.
     2. Otherwise the location must say remote.
     3. A named country or city we cannot sit in is a drop, even when it says remote
        ('Remote - London' means you must live in London). Rather than list every city
@@ -1938,6 +1966,10 @@ def passes_location(location):
     if not loc:
         return True
     if any(k in loc for k in HOME_TERMS):
+        return True
+    # Sponsorship changes eligibility only for office/hybrid roles. A remote job
+    # tied to a locked country (e.g. Remote - Japan) stays rejected.
+    if not RE_REMOTE.search(loc) and sponsored_relocation(text):
         return True
     if not RE_REMOTE.search(loc):
         return False
@@ -1962,6 +1994,7 @@ def _crypto_ops_relevant(text, title=""):
 
 def parse_greenhouse_boards():
     skipped_loc = {}
+    sponsored_loc = {}
     print("[Greenhouse] Fetching crypto ops boards...", flush=True)
     leads = []
     for token in GREENHOUSE_BOARDS:
@@ -1988,9 +2021,11 @@ def parse_greenhouse_boards():
                 continue
             loc_obj = job.get("location") or {}
             location = loc_obj.get("name", "") if isinstance(loc_obj, dict) else str(loc_obj)
-            if not passes_location(location):
+            if not passes_location(location, desc):
                 skipped_loc["gh"] = skipped_loc.get("gh", 0) + 1
                 continue
+            if sponsored_relocation(desc) and not RE_REMOTE.search(location.lower()):
+                sponsored_loc["gh"] = sponsored_loc.get("gh", 0) + 1
             lead = {"title": title[:200], "url": url, "location": location[:80],
                     "source": "Greenhouse " + token, "description": desc[:3000],
                     "from_ats": True}
@@ -2006,12 +2041,16 @@ def parse_greenhouse_boards():
     if skipped_loc:
         print("  [Location] dropped %s (onsite or geo-locked)"
               % ", ".join("%s %d" % (k, v) for k, v in skipped_loc.items()), flush=True)
+    if sponsored_loc:
+        print("  [Location] sponsored onsite kept %s"
+              % ", ".join("%s %d" % (k, v) for k, v in sponsored_loc.items()), flush=True)
     print("  " + str(len(leads)) + " crypto ops jobs", flush=True)
     return leads
 
 
 def parse_lever_boards():
     skipped_loc = {}
+    sponsored_loc = {}
     print("[Lever] Fetching crypto ops boards...", flush=True)
     leads = []
     for token in LEVER_BOARDS:
@@ -2035,9 +2074,11 @@ def parse_lever_boards():
                 continue
             cats = job.get("categories") or {}
             location = str(job.get("workplaceType") or "") + " " + str(cats.get("location") or "")
-            if not passes_location(location):
+            if not passes_location(location, desc):
                 skipped_loc["lever"] = skipped_loc.get("lever", 0) + 1
                 continue
+            if sponsored_relocation(desc) and not RE_REMOTE.search(location.lower()):
+                sponsored_loc["lever"] = sponsored_loc.get("lever", 0) + 1
             lead = {"title": title[:200], "url": url, "location": location.strip()[:80],
                     "source": "Lever " + token, "description": desc[:3000],
                     "from_ats": True}
@@ -2053,12 +2094,16 @@ def parse_lever_boards():
     if skipped_loc:
         print("  [Location] dropped %s (onsite or geo-locked)"
               % ", ".join("%s %d" % (k, v) for k, v in skipped_loc.items()), flush=True)
+    if sponsored_loc:
+        print("  [Location] sponsored onsite kept %s"
+              % ", ".join("%s %d" % (k, v) for k, v in sponsored_loc.items()), flush=True)
     print("  " + str(len(leads)) + " crypto ops jobs", flush=True)
     return leads
 
 
 def parse_ashby_boards():
     skipped_loc = {}
+    sponsored_loc = {}
     print("[Ashby] Fetching crypto ops boards...", flush=True)
     leads = []
     for token in ASHBY_BOARDS:
@@ -2086,9 +2131,11 @@ def parse_ashby_boards():
             if isinstance(loc, list):
                 loc = " ".join(str(x) for x in loc)
             location = ("remote " if job.get("isRemote") else "") + str(loc)
-            if not passes_location(location):
+            if not passes_location(location, desc):
                 skipped_loc["ashby"] = skipped_loc.get("ashby", 0) + 1
                 continue
+            if sponsored_relocation(desc) and not RE_REMOTE.search(location.lower()):
+                sponsored_loc["ashby"] = sponsored_loc.get("ashby", 0) + 1
             lead = {"title": title[:200], "url": url, "location": location[:80],
                     "source": "Ashby " + token, "description": desc[:3000],
                     "from_ats": True}
@@ -2104,6 +2151,9 @@ def parse_ashby_boards():
     if skipped_loc:
         print("  [Location] dropped %s (onsite or geo-locked)"
               % ", ".join("%s %d" % (k, v) for k, v in skipped_loc.items()), flush=True)
+    if sponsored_loc:
+        print("  [Location] sponsored onsite kept %s"
+              % ", ".join("%s %d" % (k, v) for k, v in sponsored_loc.items()), flush=True)
     print("  " + str(len(leads)) + " crypto ops jobs", flush=True)
     return leads
 
@@ -4016,7 +4066,11 @@ def run():
         print(f"  Scoring [{i+1}/{len(all_raw)}]: {title[:60]}...", flush=True)
         desc = lead.get("description") or title
         allow_senior = lead.get("source") == "JobsDB"
-        result = llm_score(title, desc[:2000], allow_senior=allow_senior)
+        # Keep the tail: visa/relocation clauses commonly sit after the responsibilities.
+        score_desc = desc[:2000]
+        if len(desc) > 2000 and any(term in desc.lower() for term in SPONSOR_VISA_TERMS + SPONSOR_RELOC_TERMS):
+            score_desc += "\n[Eligibility tail]\n" + desc[-1200:]
+        result = llm_score(title, score_desc, allow_senior=allow_senior)
         result["title"] = title
         result["url"] = lead.get("url", "")
         result["source"] = lead.get("source", "?")
